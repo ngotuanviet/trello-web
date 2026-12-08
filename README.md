@@ -9,50 +9,42 @@
   <img src="https://img.shields.io/badge/Node-%3E%3D18.x-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node" />
 </p>
 
-Ứng dụng quản lý công việc và dự án theo mô hình Kanban Board (tương tự **Trello**), được xây dựng với **React 18**, **Vite**, **Material UI (MUI)**, **@dnd-kit** và **Socket.io**. Hỗ trợ đầy đủ tính năng kéo thả mượt mà, cập nhật dữ liệu thời gian thực (Real-time), phân quyền, quản lý thành viên, bình luận, và hệ thống bảo mật xác thực tiên tiến.
+Ứng dụng quản lý dự án theo mô hình Kanban, được xây dựng với **React 18**, **Vite** và **Material UI**. Giao diện hỗ trợ sắp xếp công việc bằng kéo thả, chia sẻ board, đăng nhập Google và sử dụng AI Gemini để khởi tạo board hoặc hỗ trợ viết nội dung thẻ. API backend được duy trì riêng trong thư mục `../trello-api`.
 
 ---
 
 ## 🚀 Tính năng nổi bật
 
 ### 1. 🗂️ Quản lý Bảng (Board), Cột (Column) & Thẻ (Card)
-- **Kéo thả mượt mà (@dnd-kit)**:
-  - Kéo thả sắp xếp thứ tự các Column trong Board.
-  - Kéo thả sắp xếp Card trong cùng một Column.
-  - Kéo thả di chuyển Card giữa các Column khác nhau với thuật toán xử lý va chạm tối ưu.
-- **Thao tác nhanh**:
-  - Tạo mới, chỉnh sửa tiêu đề, xóa Column và Card.
-  - Hỗ trợ Card rỗng (Placeholder Card) khi Column chưa có dữ liệu.
+- **Kéo thả (@dnd-kit)**: sắp xếp Column và Card, hoặc di chuyển Card giữa các Column; thứ tự được lưu qua API.
+- Tạo board thủ công hoặc để AI khởi tạo board cùng Column và Card; chọn board công khai hoặc riêng tư.
+- Tạo, đổi tên và xóa Column; thêm Card vào Column.
+- Tìm, lọc Card theo từ khóa hoặc thành viên; lưu board yêu thích và xem các board vừa truy cập.
 
 ### 2. 📝 Chi tiết Thẻ (Active Card Modal)
-- Chỉnh sửa tiêu đề và mô tả Card với trình soạn thảo Markdown (`@uiw/react-md-editor`).
-- Tải lên / thay đổi ảnh bìa (Cover Image) cho Card.
-- Thêm / xóa thành viên tham gia xử lý công việc trong Card.
-- Hệ thống bình luận (Comments) và theo dõi hoạt động theo thời gian thực.
+- Chỉnh sửa tiêu đề và mô tả Card bằng Markdown (`@uiw/react-md-editor`).
+- Tải ảnh bìa lên Card, thêm thành viên hoặc tự tham gia Card.
+- Viết bình luận và xem hoạt động của Card.
+- Xem trước kết quả AI tạo, rồi chọn thay thế hoặc bổ sung vào mô tả Card.
 
 ### 3. ⚡ Real-time Collaboration (Socket.io)
-- Đồng bộ tức thì trạng thái kéo thả Column, Card giữa nhiều người dùng trên cùng một Board.
-- Nhận thông báo mời tham gia Board và lời mời cộng tác theo thời gian thực.
+- Nhận thông báo lời mời vào Board qua **Socket.io**; chấp nhận hoặc từ chối lời mời trong ứng dụng.
 
 ### 4. 🔐 Xác thực & Phân quyền (Authentication & Authorization)
-- Đăng ký, đăng nhập tài khoản và xác thực email kích hoạt (`/account/verification`).
-- **Clean Architecture & Security**:
-  - Quản lý token an toàn qua **HttpOnly Cookie** từ Backend.
-  - **Axios Interceptors** tự động can thiệp request/response.
-  - Cơ chế **Auto Refresh Token** (mã `410 GONE`) thông minh, tránh gọi lặp request và tự động retry sau khi làm mới token.
-  - Xử lý chặn spam click khi gửi request API.
+- Đăng ký, xác thực email, đăng nhập bằng tài khoản hoặc Google.
+- Quản lý phiên đăng nhập bằng cookie HttpOnly; tự làm mới access token qua Axios interceptor.
 - Điều hướng bảo vệ trang: `ProtectedRoute` và `PublicRoute`.
 
 ### 5. 👥 Quản lý người dùng & Cài đặt (User & Settings)
-- Cập nhật thông tin cá nhân (Avatar, Display Name, Bio,...).
+- Cập nhật ảnh đại diện và tên hiển thị.
 - Đổi mật khẩu và cài đặt bảo mật tài khoản.
-- Quản lý danh sách thành viên trong Board.
+- Mời người dùng đã đăng ký vào Board qua email.
 
 ### 6. 🎨 Giao diện & Trải nghiệm (UI/UX)
-- Giao diện hiện đại, tinh gọn chuẩn Material Design với **Material UI**.
-- Chế độ giao diện Sáng / Tối / Tự động theo hệ thống (**Light / Dark / System Mode**).
-- Thông báo Toast trực quan với **React-Toastify**.
-- Hộp thoại xác nhận tùy biến với **material-ui-confirm**.
+- Giao diện **Material UI**, chế độ Sáng / Tối / Tự động theo hệ thống.
+- Thông báo Toast với **React-Toastify** và hộp thoại xác nhận với **material-ui-confirm**.
+
+> **Lưu ý:** Một số mục trong thanh công cụ thẻ (Labels, Checklist, Dates và Power-Ups) hiện chỉ hiển thị trong giao diện, chưa phải tính năng đã triển khai.
 
 ---
 
@@ -68,9 +60,11 @@
 | **React Router DOM** | `^6.21.3` | Quản lý định tuyến và phân quyền Route |
 | **Axios** | `^1.18.1` | HTTP Client xử lý gọi API & Interceptors |
 | **Socket.io-client** | `^4.8.3` | Kết nối WebSocket nhận & gửi sự kiện Real-time |
+| **Google OAuth** | `^0.13.5` | Đăng nhập bằng Google |
 | **React Hook Form** | `^7.49.3` | Xử lý Form và validation hiệu quả |
 | **@uiw/react-md-editor** | `^4.0.3` | Trình soạn thảo Markdown cho mô tả Card |
 | **React Toastify** | `^11.1.0` | Hiển thị thông báo trạng thái ứng dụng |
+| **Jest, Testing Library, Playwright** | — | Kiểm thử unit, component và end-to-end |
 
 ---
 
@@ -86,7 +80,7 @@ trello-web/
 │   │   └── mock-data.js    # Dữ liệu mẫu phục vụ phát triển / testing
 │   ├── assets/             # Hình ảnh, icons, SVGs
 │   ├── components/         # Các React Components dùng chung
-│   │   ├── Appbar/         # Thanh điều hướng trên cùng (Search, Notifications, Profile,...)
+│   │   ├── AppBar/         # Thanh điều hướng trên cùng (Search, Notifications, Profile,...)
 │   │   ├── Form/           # FieldErrorAlert, Form inputs
 │   │   ├── Loading/        # Loading Spinner / Page Loading
 │   │   ├── Modal/          # ActiveCard Modal (Chi tiết thẻ, bình luận, markdown,...)
@@ -107,14 +101,17 @@ trello-web/
 │   │   ├── user/           # Quản lý thông tin & phiên đăng nhập của User
 │   │   └── store.js        # Cấu hình Redux Store kết hợp Redux Persist
 │   ├── utils/              # Utilities, formatters, validators, constants
-│   ├── App.jsx             # Định tuyến chính (Protected / Public routes)
-│   ├── main.jsx            # Entry point của ứng dụng React (CssVarsProvider, Redux, Toast)
-│   ├── socketClient.js     # Khởi tạo kết nối Socket.io Client
-│   └── theme.js            # Tùy biến bảng màu và theme Material UI
-├── .env                    # Biến môi trường
-├── index.html              # HTML template
-├── package.json            # Thông tin dependencies và scripts
-└── vite.config.js          # Cấu hình Vite & path aliases (~/ -> src/)
+│   ├── App.jsx             # Định tuyến và bảo vệ các trang
+│   ├── main.jsx            # Entry point; Redux, Router và Google OAuth
+│   ├── socketClient.js     # Kết nối Socket.io Client
+│   └── theme.js            # Cấu hình Material UI theme
+├── e2e/                    # Kiểm thử end-to-end với Playwright
+├── .env                    # Biến môi trường (tự tạo, không commit)
+├── Dockerfile              # Đóng gói bản build frontend bằng Nginx
+├── nginx.conf              # Cấu hình Nginx
+├── package.json            # Dependencies và scripts
+├── playwright.config.js    # Cấu hình Playwright
+└── vite.config.js          # Cấu hình Vite và alias ~ → src/
 ```
 
 ---
@@ -123,6 +120,7 @@ trello-web/
 
 - **Node.js**: `>= 18.x`
 - **npm** hoặc **yarn**
+- Backend API đang chạy; xem hướng dẫn tại `../trello-api/README.md`.
 
 ---
 
@@ -151,11 +149,17 @@ yarn install
 Tạo file `.env` tại thư mục gốc của dự án và cấu hình địa chỉ API Backend:
 
 ```env
-# Địa chỉ API khi deploy Production
-VITE_URL_PRODUC=https://trello-api-ieln.onrender.com
+# API backend khi chạy development (mặc định: http://localhost:3000)
+VITE_API_DEV=http://localhost:3000
+
+# OAuth client ID của Google (cùng ID với cấu hình backend)
+VITE_GOOGLE_CLIENT_ID=your-google-oauth-client-id
+
+# URL API được nhúng vào bản production khi build (đổi thành API của bạn)
+VITE_URL_PRODUC=https://your-api-domain.example
 ```
 
-> **Lưu ý:** Khi chạy ở chế độ Development (`npm run dev`), hệ thống tự động trỏ đến `http://localhost:3000` (hoặc cổng Backend cục bộ). Khi build Production, hệ thống sẽ sử dụng giá trị từ `VITE_URL_PRODUC`.
+> `VITE_API_DEV` mặc định là `http://localhost:3000`. `VITE_URL_PRODUC` giữ nguyên tên biến được dùng trong mã nguồn; nếu bỏ trống, ứng dụng dùng URL API production mặc định trong `src/utils/constants.js`. Hãy thay bằng URL API của bạn trước khi chạy lệnh build. Đăng nhập Google yêu cầu `VITE_GOOGLE_CLIENT_ID` khớp với `GOOGLE_CLIENT_ID` ở backend.
 
 ### 4. Khởi chạy Development Server
 
@@ -173,15 +177,20 @@ npm run dev
 | `npm run dev` | Khởi chạy môi trường phát triển (Development Mode) với Hot Module Replacement |
 | `npm run build` | Đóng gói ứng dụng cho môi trường Production vào thư mục `dist/` |
 | `npm run preview` | Chạy thử bản build Production ở môi trường local |
-| `npm run lint` | Kiểm tra lỗi cú pháp và format code bằng ESLint |
+| `npm run lint` | Kiểm tra mã nguồn bằng ESLint |
+| `npm test -- --runInBand` | Chạy unit và component tests với Jest |
+| `yarn test:e2e` | Chạy kiểm thử end-to-end với Playwright và Chromium |
+
+Lần đầu chạy end-to-end tests, cài Chromium bằng `npx playwright install chromium`. Playwright tự khởi chạy Vite bằng lệnh `yarn dev`.
 
 ---
 
 ## 🌟 Điểm nổi bật về Kiến trúc & Kỹ thuật
 
 - **Store Injection**: Kỹ thuật đưa Redux Store vào file cấu hình Axios (`config.js`) để dispatch các actions (như logout, refresh token) ngoài phạm vi React Components mà không gây circular dependency.
-- **Tối ưu kéo thả với dnd-kit**: Sử dụng Sensors, Collision Detection Strategy kết hợp xử lý state bất đồng bộ giúp việc kéo thả giữa các column mượt mà và chính xác.
-- **Xử lý bất đồng bộ & Retry Request**: Khi Access Token hết hạn (mã `410`), Axios Interceptor kích hoạt `refreshTokenPromise` để làm mới token và tự động thực thi lại các request bị gián đoạn mà người dùng không bị văng khỏi trang.
+- **Kéo thả**: dnd-kit xử lý thao tác sắp xếp; Redux cập nhật state giao diện và API lưu các thay đổi.
+- **Duy trì phiên đăng nhập**: Axios gửi cookie và tự thử lại request sau khi backend cấp access token mới.
+- **AI Gemini**: Tạo board từ mô tả dự án, cải thiện mô tả thẻ, gợi ý checklist và tóm tắt bình luận.
 
 ---
 
