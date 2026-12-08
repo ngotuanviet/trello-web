@@ -17,6 +17,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
 import { loginUserAPI } from '~/redux/user/userSlice'
 import { toast } from 'react-toastify'
+import GoogleLoginButton from './GoogleLoginButton'
 
 function LoginForm() {
   const [searchParams] = useSearchParams()
@@ -132,6 +133,7 @@ function LoginForm() {
               Login
             </Button>
           </CardActions>
+          <GoogleLoginButton />
           <Box sx={{ padding: '0 1em 1em 1em', textAlign: 'center' }}>
             <Typography>New to Trello MERN Stack Advanced?</Typography>
             <Link to="/register" style={{ textDecoration: 'none' }}>

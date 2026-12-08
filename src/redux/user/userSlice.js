@@ -17,6 +17,13 @@ export const loginUserAPI = createAsyncThunk(
     return response.data
   }
 )
+export const loginWithGoogleAPI = createAsyncThunk(
+  'user/loginWithGoogleAPI',
+  async (data) => {
+    const response = await api.post('/v1/users/google-login', data)
+    return response.data
+  }
+)
 export const updateUserAPI = createAsyncThunk(
   'user/updateUserAPI', async (data) => {
     const response = await api.put(`/v1/users/update`, data)
@@ -45,6 +52,9 @@ export const userSlice = createSlice({
   }, extraReducers: (builder) => {
     builder.addCase(loginUserAPI.fulfilled, (state, action) => {
 
+      state.currentUser = action.payload
+    })
+    builder.addCase(loginWithGoogleAPI.fulfilled, (state, action) => {
       state.currentUser = action.payload
     })
     builder.addCase(logoutUserAPI.fulfilled, (state) => {

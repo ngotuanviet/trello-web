@@ -13,6 +13,7 @@ import { store } from '~/redux/store';
 import { PersistGate } from 'redux-persist/integration/react'
 import { persistStore } from 'redux-persist'
 import { injectStore } from '~/apis/config';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 //  Cầu  hinh  Socket-io phia client tại đay va export ra bien socketIoInstance
 //https://socket.io/how-to/use-with-react
 
@@ -21,7 +22,7 @@ const persister = persistStore(store)
 injectStore(store)
 // Cấu hình react-router-dom với browserRouter
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <>
+  <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || ''}>
     <Provider store={store}>
       <PersistGate persistor={persister}>
         <BrowserRouter basename='/'>
@@ -54,5 +55,5 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       </PersistGate>
 
     </Provider >
-  </>
+  </GoogleOAuthProvider>
 )

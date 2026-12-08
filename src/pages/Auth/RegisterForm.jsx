@@ -15,6 +15,7 @@ import { EMAIL_RULE, EMAIL_RULE_MESSAGE, FIELD_REQUIRED_MESSAGE, PASSWORD_CONFIR
 import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
 import { registerUserAPI } from '~/apis'
 import { toast } from 'react-toastify'
+import GoogleLoginButton from './GoogleLoginButton'
 
 function RegisterForm() {
   const navigate = useNavigate()
@@ -114,6 +115,7 @@ function RegisterForm() {
               Register
             </Button>
           </CardActions>
+          <GoogleLoginButton />
           <Box sx={{ padding: '0 1em 1em 1em', textAlign: 'center' }}>
             <Typography>Already have an account?</Typography>
             <Link to="/login" style={{ textDecoration: 'none' }}>

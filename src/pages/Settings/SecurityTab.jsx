@@ -13,12 +13,14 @@ import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
 import { useForm } from 'react-hook-form'
 import { useConfirm } from 'material-ui-confirm'
 import { toast } from 'react-toastify'
-import { useDispatch } from 'react-redux'
-import { logoutUserAPI, updateUserAPI } from '~/redux/user/userSlice'
+import { useDispatch, useSelector } from 'react-redux'
+import Alert from '@mui/material/Alert'
+import { logoutUserAPI, selectCurrentUser, updateUserAPI } from '~/redux/user/userSlice'
 
 function SecurityTab() {
   const { register, handleSubmit, watch, formState: { errors } } = useForm()
   const dispatch = useDispatch()
+  const currentUser = useSelector(selectCurrentUser)
   // Ôn lại: https://www.npmjs.com/package/material-ui-confirm
   const confirmChangePassword = useConfirm()
   const submitChangePassword = (data) => {
@@ -72,6 +74,11 @@ function SecurityTab() {
         <Box>
           <Typography variant="h5">Security Dashboard</Typography>
         </Box>
+        {currentUser?.authProvider === 'google' ? (
+          <Alert severity="info" sx={{ maxWidth: '420px' }}>
+            Your account is signed in with Google. Password management is handled by your Google Account.
+          </Alert>
+        ) : (
         <form onSubmit={handleSubmit(submitChangePassword)}>
           <Box sx={{ width: '400px', display: 'flex', flexDirection: 'column', gap: 2 }}>
             <Box>
@@ -160,6 +167,7 @@ function SecurityTab() {
             </Box>
           </Box>
         </form>
+        )}
       </Box>
     </Box>
   )

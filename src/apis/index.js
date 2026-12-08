@@ -18,6 +18,15 @@ export const createNewBoardAPI = async (updateData) => {
   toast.success('Board created successfully')
   return response.data
 }
+export const generateBoardWithAIAPI = async (data) => {
+  const response = await api.post('/v1/ai/generate-board', data)
+  toast.success('AI Board generated successfully!')
+  return response.data
+}
+export const cardAssistantAIAPI = async (data) => {
+  const response = await api.post('/v1/ai/card-assistant', data)
+  return response.data
+}
 export const moveCardToDifferentColumnsAPI = async (updateData) => {
   const response = await api.put('/v1/boards/supports/moving_card', updateData)
   return response.data

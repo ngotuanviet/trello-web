@@ -1,7 +1,13 @@
 
+import { useEffect, useState } from 'react'
 import Box from '@mui/material/Box'
 import Modal from '@mui/material/Modal'
 import Typography from '@mui/material/Typography'
+import Button from '@mui/material/Button'
+import CircularProgress from '@mui/material/CircularProgress'
+import Paper from '@mui/material/Paper'
+import MDEditor from '@uiw/react-md-editor'
+import rehypeSanitize from 'rehype-sanitize'
 import CreditCardIcon from '@mui/icons-material/CreditCard'
 import CancelIcon from '@mui/icons-material/Cancel'
 import Grid from '@mui/material/Grid';
@@ -34,10 +40,10 @@ import CardDescriptionMdEditor from './CardDescriptionMdEditor'
 import CardActivitySection from './CardActivitySection'
 
 
-import { styled } from '@mui/material/styles'
+import { styled, useColorScheme } from '@mui/material/styles'
 import { useDispatch, useSelector } from 'react-redux'
 import { clearAndHideCurrentActiveCard, selectCurrentActiveCard, selectIsShowModalActiveCard, updateCurrentActiveCard } from '~/redux/activeCard/activeCardSlice'
-import { updateCardDetailsAPI } from '~/apis'
+import { cardAssistantAIAPI, updateCardDetailsAPI } from '~/apis'
 import { updateCardInBoard } from '~/redux/activeBoard/activeBoardSlice'
 import { selectCurrentUser } from '~/redux/user/userSlice'
 import { CARD_MEMBER_ACTIONS } from '~/utils/constants'
@@ -72,8 +78,19 @@ function ActiveCard() {
   const isShowModalActiveCard = useSelector(selectIsShowModalActiveCard)
   const currentUser = useSelector(selectCurrentUser)
   const dispatch = useDispatch()
+  const { mode } = useColorScheme()
+  const [aiLoadingAction, setAiLoadingAction] = useState(null)
+  const [aiPreview, setAiPreview] = useState(null)
+
+  useEffect(() => {
+    setAiPreview(null)
+    setAiLoadingAction(null)
+  }, [activeCard?._id])
+
   const handleCloseModal = () => {
     // setIsOpen(false)
+    setAiPreview(null)
+    setAiLoadingAction(null)
     dispatch(clearAndHideCurrentActiveCard())
   }
   // fun dung chung cho các trường hợp update card title, description, cover, comment
@@ -124,6 +141,32 @@ function ActiveCard() {
   }
   const onUpdateCardMembers = (incomingMemberInfo) => {
     callApiUpdateCard({ incomingMemberInfo })
+  }
+
+  const handleRunCardAI = async (action) => {
+    if (!activeCard?._id || aiLoadingAction) return
+    setAiLoadingAction(action)
+    try {
+      const res = await cardAssistantAIAPI({
+        cardId: activeCard._id,
+        action
+      })
+      setAiPreview(res)
+    } catch (error) {
+      console.error('AI Card Assistant error:', error)
+    } finally {
+      setAiLoadingAction(null)
+    }
+  }
+
+  const handleApplyAIDescription = async (mode) => {
+    if (!aiPreview?.result) return
+    const nextDescription = mode === 'append' && activeCard?.description
+      ? `${activeCard.description}\n\n${aiPreview.result}`
+      : aiPreview.result
+    await callApiUpdateCard({ description: nextDescription })
+    toast.success('Updated card description with Gemini AI!')
+    setAiPreview(null)
   }
   return (
     <Modal
@@ -192,6 +235,72 @@ function ActiveCard() {
                 <Typography variant="span" sx={{ fontWeight: '600', fontSize: '20px' }}>Description</Typography>
               </Box>
 
+              {(aiLoadingAction || aiPreview) && (
+                <Paper
+                  variant="outlined"
+                  sx={{
+                    p: 2,
+                    my: 1.5,
+                    borderColor: 'secondary.main',
+                    bgcolor: (theme) => theme.palette.mode === 'dark' ? '#242b38' : '#faf5ff'
+                  }}
+                >
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                    <AutoAwesomeOutlinedIcon fontSize="small" color="secondary" />
+                    <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                      Gemini AI Assistant
+                    </Typography>
+                  </Box>
+                  {aiLoadingAction ? (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1 }}>
+                      <CircularProgress size={18} color="secondary" />
+                      <Typography variant="body2" color="text.secondary">
+                        Generating response...
+                      </Typography>
+                    </Box>
+                  ) : (
+                    <>
+                      <Box data-color-mode={mode} sx={{ mb: 1.5, maxHeight: 260, overflowY: 'auto' }}>
+                        <MDEditor.Markdown
+                          source={aiPreview?.result || ''}
+                          rehypePlugins={[[rehypeSanitize]]}
+                          style={{ backgroundColor: 'transparent', fontSize: '14px' }}
+                        />
+                      </Box>
+                      <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                        {aiPreview?.action === 'improve_description' && (
+                          <Button
+                            size="small"
+                            variant="contained"
+                            color="secondary"
+                            onClick={() => handleApplyAIDescription('replace')}
+                          >
+                            Replace Description
+                          </Button>
+                        )}
+                        {(aiPreview?.action === 'improve_description' || aiPreview?.action === 'suggest_subtasks') && (
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            color="secondary"
+                            onClick={() => handleApplyAIDescription('append')}
+                          >
+                            Append to Description
+                          </Button>
+                        )}
+                        <Button
+                          size="small"
+                          color="inherit"
+                          onClick={() => setAiPreview(null)}
+                        >
+                          Dismiss
+                        </Button>
+                      </Box>
+                    </>
+                  )}
+                </Paper>
+              )}
+
               {/* Feature 03: Xử lý mô tả của Card */}
               <CardDescriptionMdEditor
                 cardDescriptionProp={activeCard?.description}
@@ -239,6 +348,33 @@ function ActiveCard() {
               <SidebarItem><TaskAltOutlinedIcon fontSize="small" />Checklist</SidebarItem>
               <SidebarItem><WatchLaterOutlinedIcon fontSize="small" />Dates</SidebarItem>
               <SidebarItem><AutoFixHighOutlinedIcon fontSize="small" />Custom Fields</SidebarItem>
+            </Stack>
+
+            <Divider sx={{ my: 2 }} />
+
+            <Typography sx={{ fontWeight: '600', color: 'secondary.main', mb: 1 }}>AI Assistant (Gemini)</Typography>
+            <Stack direction="column" spacing={1}>
+              <SidebarItem
+                className="active"
+                onClick={() => handleRunCardAI('improve_description')}
+              >
+                <AutoAwesomeOutlinedIcon fontSize="small" />
+                {aiLoadingAction === 'improve_description' ? 'Writing...' : 'Improve Description'}
+              </SidebarItem>
+              <SidebarItem
+                className="active"
+                onClick={() => handleRunCardAI('suggest_subtasks')}
+              >
+                <TaskAltOutlinedIcon fontSize="small" />
+                {aiLoadingAction === 'suggest_subtasks' ? 'Generating...' : 'Generate Checklist'}
+              </SidebarItem>
+              <SidebarItem
+                className="active"
+                onClick={() => handleRunCardAI('summarize_comments')}
+              >
+                <DvrOutlinedIcon fontSize="small" />
+                {aiLoadingAction === 'summarize_comments' ? 'Summarizing...' : 'Summarize Comments'}
+              </SidebarItem>
             </Stack>
 
             <Divider sx={{ my: 2 }} />
