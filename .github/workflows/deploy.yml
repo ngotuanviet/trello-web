@@ -25,7 +25,7 @@ jobs:
       - name: Build static assets
         env:
           VITE_URL_PRODUC: 'https://trello.ngotuanviet.id.vn'
-          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID || '819283615488-sg95va79tfp52jc33imomfij76pn6hj5.apps.googleusercontent.com' }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
         run: npm run build
 
       - name: Deploy build files to VPS
